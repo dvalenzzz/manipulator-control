@@ -26,7 +26,7 @@ Tdur = 6;
 [T_ref, V_ref, t] = makePoseTraj(T0, Tf, Tdur, dt);
 qNom = q0;                                % nullspace posture target
 TE0 = full(fkElbow(q0));
-pElbow_ref = TE0(1:3,4)+[0;-1;-0.5];                  % elbow target: where it starts (try + [0;0;0.05])
+pElbow_ref = TE0(1:3,4)+[0;-.2;-1];                  % elbow target: where it starts (try + [0;0;0.05])
 [q_ref, qd_ref, ee_err] = ikJointRefTable(ikStep, q0, T_ref, V_ref, qNom, dt, pElbow_ref);
 
 fprintf('max |e| %.2e, final |e| %.2e, final FK pos err %.2e m\n', ...

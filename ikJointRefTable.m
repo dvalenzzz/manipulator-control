@@ -1,12 +1,6 @@
 function [q_ref, qd_ref, ee_err] = ikJointRefTable(ikStep, q0, T_ref, V_ref, qNom, dt, varargin)
 % IKJOINTREFTABLE  Offline resolved-rate IK: EE pose table -> joint targets.
-%   Runs the CasADi step from buildIKStep along a sampled SE(3) trajectory and
-%   integrates the commanded qdot, producing a joint-space reference table.
-%   Each step is
-%       qd = J#(V_ref + K*e) + (I - J+ J) * kNull*(qNom - q)
-%   with the transform-based error e = blkdiag(R,R) * log(T^-1 * T_ref).
-%   Gains (K, kNull, lambda) live in buildIKStep.
-%
+%    Converts IK table into joint space motion goals offline. 
 %   Inputs:
 %     ikStep : casadi.Function from buildIKStep(fkFun, JFun, ...)
 %     q0     : 7x1 initial joint positions (table starts here)
@@ -24,7 +18,6 @@ function [q_ref, qd_ref, ee_err] = ikJointRefTable(ikStep, q0, T_ref, V_ref, qNo
 %     ee_err : 6xN pose error [e_w; e_p] at each sample (diagnostic)
 
     N = size(T_ref, 3);
-    if isempty(V_ref), V_ref = zeros(6, N); end
 
     q      = q0(:);
     q_ref  = zeros(numel(q), N);
@@ -34,7 +27,7 @@ function [q_ref, qd_ref, ee_err] = ikJointRefTable(ikStep, q0, T_ref, V_ref, qNo
 
     for k = 1:N
         [qd, e] = ikStep(q, T_ref(:,:,k), V_ref(:,k), qNom, varargin{:});
-        qd = full(qd);                  % casadi.DM -> double
+        qd = full(qd);
         ee_err(:,k) = full(e);
         qd_ref(:,k) = qd;
 
