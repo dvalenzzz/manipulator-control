@@ -1,5 +1,12 @@
 % syms theta1 theta2 theta3 theta4 theta5 theta6 theta7
 % assume(theta1>=-2*pi & theta1<=2*pi & theta2>=-2*pi & theta2<=2*pi & theta3>=-2*pi & theta3<=2*pi & theta4>=-2*pi & theta4<=2*pi & theta5>=-2*pi & theta5<=2*pi & theta6>=-2*pi & theta6<=2*pi & theta7>=-2*pi & theta7<=2*pi)
+function [fkFun, JFun,fkElbow, JacElbow] = frankaArmKinematics(runTests)
+% FRANKAARMKINEMATICS  Build CasADi FK and Jacobian Functions for the FR3.
+%   [fkFun, JFun] = frankaArmKinematics()       % just build the Functions
+%   [fkFun, JFun] = frankaArmKinematics(true)   % also run the FD + Panda checks
+%   fkFun(q) -> 4x4 T_s,ee  (casadi.DM, wrap in full() for a double)
+%   JFun(q)  -> 6x7 space Jacobian [Jw; Jv]
+if nargin < 1, runTests = false; end
 if ispc
     % Windows path (Update this folder name to your Windows CasADi download)
     addpath(genpath('D:\casadi-3.7.2-windows64-matlab2018b'));
@@ -74,10 +81,11 @@ Jw = [T0isym{1}(1:3,3), T0isym{2}(1:3, 3), T0isym{3}(1:3,3), T0isym{4}(1:3,3), T
 size(Jw);
 J = [Jw;Jv];
 fkFun = casadi.Function('fkFun', {theta}, {Tee});
-JFun  = casadi.Function('JFun',  {theta}, {J});
+JFun  = casadi.Function('JFun',  {theta}, {J}); %uses Jw;Jv convention
 
 %AI smoke test
 %% Smoke test + comparison (double-valued wrappers around the CasADi Functions)
+if runTests
 fk = @(x) full(fkFun(x));   % DM -> double
 Jf = @(x) full(JFun(x));
 
@@ -112,12 +120,13 @@ for t = 1:nTests
 end
 fprintf("FK    vs Panda: max %.2e over %d poses\n", max(errFK), nTests);
 fprintf("J     vs Panda: max %.2e over %d poses\n", max(errJ), nTests);
+end
 
 %%Pinv for Inv. Kinematics
-R = T(1:3,1:3); p = T(1:3,4);
+R = Tee(1:3,1:3); p = Tee(1:3,4);
 lambda= .1;
 pinvDLS = J'*(J*J'+lambda^2*eye(6))^-1;
-twist_sym = casadi.SX.sym('Tw'6);
+twist_sym = casadi.SX.sym('Tw',6);
 x_ref = casadi.SX.sym('xref',6);
 thetadot_cmd = pinvDLS*twist_sym; %theta dot will depend on configuration and desired twist. 
 
@@ -126,6 +135,16 @@ e_orientation =0;
 % e_w = .5*
 % e  = real([L(3,2); L(1,3); L(2,1); Td(1:3,4) - p]);
 % qi = qi + pinv(JsFun(qi)) * e;
+
+% Wrap as casadi.Functions of the full theta (7x1) so buildIKStep can call
+% them on its own symbol q. A bare SX expression here would still contain
+% this file's theta, and calling it like fkElbow(q) would be indexing.
+pElbow   = Telbow(1:3,4);
+fkElbow  = casadi.Function('fkElbow',  {theta}, {Telbow});
+JacElbow = casadi.Function('JacElbow', {theta}, {jacobian(pElbow, theta)}); % 3x7 linear jacobian of the elbow
+             % (columns 5-7 are zero: joints past the elbow don't move it); only regulating its position
+
+end
 
 
 
