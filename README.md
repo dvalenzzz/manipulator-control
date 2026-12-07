@@ -13,12 +13,9 @@ Arm control enables null-space control to avoid collisions with obstacles.
 ---
 
 ### 1. CasADi 3.7.2 from source 
-
 Download CasADi for your given operating system and set the directory to your installation location in frankaArmKinematics.m
 
 ## Run
-
----
 Run the code using the controlloop.m script, which displays the arm in motion at the given joint positions. 
 
 ## Future Work.
