@@ -21,6 +21,7 @@ function fig = plotEEError(fk, dt, q_on, T_on, q_off, T_off, opts)
         T_off double
         opts.saveFile string = ""         % .png/.pdf/... ; empty = don't save
         opts.visible logical = true
+        opts.errorOnly logical = false    % true = only the |p - p_ref| plot
     end
 
     cOn   = [0.10 0.60 0.20];   % green
@@ -34,6 +35,24 @@ function fig = plotEEError(fk, dt, q_on, T_on, q_off, T_off, opts)
     tOff = (0:size(pOff, 2)-1) * dt;
     eOn  = 1e3 * vecnorm(pOn  - rOn);    % [mm]
     eOff = 1e3 * vecnorm(pOff - rOff);
+
+    if opts.errorOnly
+        fig = figure("Name", "EE position error: nullspace ON vs OFF", "Color", "w", ...
+            "Visible", matlab.lang.OnOffSwitchState(opts.visible), ...
+            "Position", [100 100 900 400]);
+        ax = axes(fig);  hold(ax, "on");  grid(ax, "on");
+        plot(ax, tOn,  eOn,  "-", "Color", cOn,  "LineWidth", 1.5, "DisplayName", "Nullspace ON");
+        plot(ax, tOff, eOff, "-", "Color", cOff, "LineWidth", 1.5, "DisplayName", "Nullspace OFF");
+        ylabel(ax, "|p - p_{ref}| [mm]");
+        xlabel(ax, "t [s]");
+        title(ax, "End-effector position error: nullspace ON vs OFF");
+        legend(ax, "Location", "best");
+        printStats(eOn, eOff);
+        if opts.saveFile ~= ""
+            exportgraphics(fig, opts.saveFile, "Resolution", 200);
+        end
+        return
+    end
 
     fig = figure("Name", "EE position: nullspace ON vs OFF", "Color", "w", ...
         "Visible", matlab.lang.OnOffSwitchState(opts.visible), ...
@@ -61,14 +80,18 @@ function fig = plotEEError(fk, dt, q_on, T_on, q_off, T_off, opts)
     ylabel(ax, "|p - p_{ref}| [mm]");
     xlabel(ax, "t [s]");
 
-    fprintf("EE position error  ON: max %.3f mm, RMS %.3f mm, final %.3f mm\n", ...
-        max(eOn),  rms(eOn),  eOn(end));
-    fprintf("EE position error OFF: max %.3f mm, RMS %.3f mm, final %.3f mm\n", ...
-        max(eOff), rms(eOff), eOff(end));
+    printStats(eOn, eOff);
 
     if opts.saveFile ~= ""
         exportgraphics(fig, opts.saveFile, "Resolution", 200);
     end
+end
+
+function printStats(eOn, eOff)
+    fprintf("EE position error  ON: max %.3f mm, RMS %.3f mm, final %.3f mm\n", ...
+        max(eOn),  rms(eOn),  eOn(end));
+    fprintf("EE position error OFF: max %.3f mm, RMS %.3f mm, final %.3f mm\n", ...
+        max(eOff), rms(eOff), eOff(end));
 end
 
 function [p, r] = positions(fk, q, T)

@@ -46,6 +46,8 @@ fprintf("saved %s\n", refsFile);
 
 %% EE position tracking plot (green = ON, red = OFF, blue = target)
 plotEEError(fk, dt, q_ref_on, T_ref_on, q_ref_off, T_ref_off, saveFile="ee_error_on_off.png");
+% |p - p_ref| only (used in the README)
+plotEEError(fk, dt, q_ref_on, T_ref_on, q_ref_off, T_ref_off, saveFile="ee_pos_error.png", errorOnly=true);
 
 %% Isometric GIFs, 720p at 50 fps (the GIF maximum; use .mp4 for 60)
 % load(refsFile)   % to re-render without rerunning the IK
