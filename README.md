@@ -5,7 +5,19 @@
 Arm control enables null-space control to avoid collisions with obstacles.
 ## Background
 
-The mathematical foundation for the proposed solution for obstacle avoidance is based a variant of inverse kinematics, specifically damped least squares inverse kinematics. With an equation known as the following: TODO  . This variant will serve as the baseline controller for comparison purposes. The equation for the inverse kinematics controller with secondary null space control enabled via joint space projection: TODO . Notably the shape of this equation indicates that the use of the null space projection will allow the system to achieve supplementary goals without affecting the compliance of the primary goal, end-effector position and orientation control. 
+The mathematical foundation for the proposed solution for obstacle avoidance is based a variant of inverse kinematics, specifically damped least squares inverse kinematics. With an equation known as the following:
+
+$$
+\dot{q} = J^{\top}\bigl(JJ^{\top} + \lambda^{2} I_{6}\bigr)^{-1}\bigl(\mathcal{V}_{\mathrm{ref}} + k\,e\bigr)
+$$
+
+This variant will serve as the baseline controller for comparison purposes. The equation for the inverse kinematics controller with secondary null space control enabled via joint space projection:
+
+$$
+\dot{q} = J^{\top}\bigl(JJ^{\top} + \lambda^{2} I_{6}\bigr)^{-1}\bigl(\mathcal{V}_{\mathrm{ref}} + k\,e\bigr) + \Bigl[I_{7} - J^{\top}\bigl(JJ^{\top} + \varepsilon I_{6}\bigr)^{-1} J\Bigr] k_E\, J_E^{\top}\bigl(p_{E,\mathrm{ref}} - p_E\bigr)
+$$
+
+Notably the shape of this equation indicates that the use of the null space projection will allow the system to achieve supplementary goals without affecting the compliance of the primary goal, end-effector position and orientation control. 
 
 ## Demo
 
