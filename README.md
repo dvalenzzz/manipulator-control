@@ -25,7 +25,7 @@ The error seen in the plots is based on the difference between the p_ref, a poin
 
 ## Control Flow
 
-<p align="center"><img src="controlFlowModernRobotics.png" alt="Control flow"></p>
+<p align="center"><img src="controlFlowModernRobotics.png" alt="Control flow" width="500"></p>
 
 ## Requirements
 
