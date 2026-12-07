@@ -11,13 +11,13 @@ $$
 \dot{q} = J^{\top}\bigl(JJ^{\top} + \lambda^{2} I_{6}\bigr)^{-1}\bigl(\mathcal{V}_{\mathrm{ref}} + k\,e\bigr)
 $$
 
-This variant will serve as the baseline controller for comparison purposes. The equation for the inverse kinematics controller with secondary null space control enabled via joint space projection:
+This variant serves as the baseline controller for comparison. The equation for the inverse kinematics controller with secondary null space control enabled via joint space projection:
 
 $$
 \dot{q} = J^{\top}\bigl(JJ^{\top} + \lambda^{2} I_{6}\bigr)^{-1}\bigl(\mathcal{V}_{\mathrm{ref}} + k\,e\bigr) + \Bigl[I_{7} - J^{\top}\bigl(JJ^{\top} + \varepsilon I_{6}\bigr)^{-1} J\Bigr] k_E\, J_E^{\top}\bigl(p_{E,\mathrm{ref}} - p_E\bigr)
 $$
 
-Notably the shape of this equation indicates that the use of the null space projection will allow the system to achieve supplementary goals without affecting the compliance of the primary goal, end-effector position and orientation control. 
+Notably, this equation indicates that using the null-space projection allows the system to achieve supplementary goals without affecting compliance with the primary goal: end-effector position and orientation control. 
 
 ## Demo
 
@@ -33,11 +33,13 @@ Notably the shape of this equation indicates that the use of the null space proj
 
 ## Discussion
 
-The error seen in the plots is based on the difference between the p_ref, a point along the trajectory of the end-effector in the task space, and p which is the position of the end-effector found using the forward kinematics of the joint angles outputted by inverse kinematics. Notably there is an increase in error found in the obstacle avoidance controller. This error can be attributed to additional numerical error experienced by the system associated with the inclusion of null-space projection. The offline inverse kinematics method used in this work has the unfortunate side effect of accumulating error because there is no update portion based on the current joint angles of the robot. This problem can be addressed with the use of online inverse kinematics which determines the joint angles used to minimize error between the end-effector position, p, and the reference trajectory, p_ref.
+The error shown in the plots is the difference between p_ref, a point along the end-effector trajectory in task space, and p, the end-effector position obtained from the forward kinematics of the joint angles output by inverse kinematics. Notably, the obstacle avoidance controller shows an increase in error. This error can be attributed to additional numerical error introduced by the null-space projection. The offline inverse kinematics method used in this work has the unfortunate side effect of accumulating error because it lacks an update step based on the robot's current joint angles. This problem can be addressed with online inverse kinematics, which determines the joint angles that minimize the error between the end-effector position, p, and the reference trajectory, p_ref.
 
 ## Control Flow
 
 <p align="center"><img src="controlFlowModernRobotics.png" alt="Control flow" width="500"></p>
+
+The use of offline inverse kinematics limits the performance of the system on real hardware. This is because the joint error term in the inverse kinematics equations is not updated with sensor data from the robot. Currently, the closed-loop system assumes perfect position control, since the desired joint angle is the one shown by MATLAB; the limitation of this assumption is that motion is not constrained by actuator velocity or torque limits. Before deploying the framework on hardware, additional simulation in a physics simulator such as MuJoCo is mandatory to ensure joint torques and velocities remain within their limits. 
 
 ## Requirements
 
@@ -51,12 +53,12 @@ The error seen in the plots is based on the difference between the p_ref, a poin
 Download CasADi for your given operating system and set the directory to your installation location in frankaArmKinematics.m
 
 ## Run
-Run the code using the controlloop.m script, which displays the arm in motion at the given joint positions. 
+Run the code using the controlloop.m script, which displays the arm moving to the specified joint positions. 
 
 ## Future Work.
 Expand code to include MuJoCo simulation.
 Implement online inverse kinematics control robustness to avoid catastrophic error accumulation.
 Add collision detection using MuJoCo sensing. 
-Add collision-avoidance planning using the forward kinematics of each joint in the chain, given an object's known position. 
+Add collision avoidance using clearances based on the forward kinematics of each joint in the chain, given a known object position. 
 
 
