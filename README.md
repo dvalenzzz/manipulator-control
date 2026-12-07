@@ -3,11 +3,22 @@
 **Robot Controller for 7 D.o.F. with integrated inverse kinematics control and secondary null space control demonstrated on Franka Research 3**
 
 Arm control enables null-space control to avoid collisions with obstacles.
+## Background
+
+The mathematical foundation for the proposed solution for obstacle avoidance is based a variant of inverse kinematics, specifically damped least squares inverse kinematics. With an equation known as the following: TODO  . This variant will serve as the baseline controller for comparison purposes. The equation for the inverse kinematics controller with secondary null space control enabled via joint space projection: TODO . Notably the shape of this equation indicates that the use of the null space projection will allow the system to achieve supplementary goals without affecting the compliance of the primary goal, end-effector position and orientation control. 
+ 
 ## Demo
 
 | Null-space control **off** | Null-space control **on** |
 |:---:|:---:|
 | ![Null-space control off](nullspace_off.gif) | ![Null-space control on](nullspace_on.gif) |
+
+
+## Error Plots
+
+%include error plot here center aligned. 
+
+## Discussion the error seen in the plots is based on the difference between the p_ref, a point along the trajectory of the end-effector in the task space, and p which is the position of the end-effector found using the forward kinematics of the joint angles outputted by inverse kinematics. Notably there is an increase in error found in the obstacle avoidance controller. This error can be attributed to additional numerical error experienced by the system associated with the inclusion of null-space projection. The offline inverse kinematics method used in this work has the unfortunate side effect of accumulating error because there is no update portion based on the current joint angles of the robot. This problem can be addressed with the use of online inverse kinematics which determines the joint angles used to minimize error between the end-effector position, p, and the reference trajectory, p_ref.
 
 ## Requirements
 

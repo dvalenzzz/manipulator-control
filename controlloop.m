@@ -34,8 +34,9 @@ Tdur = 6;
 [T_ref, V_ref, t] = makePoseTraj(T0, Tf, Tdur, dt);
 qNom = q0;                                % nullspace posture target
 TE0 = full(fkElbow(q0));
-% pElbow_ref = TE0(1:3,4)+[0;-.8;-1];                  % elbow target: where it starts (try + [0;0;0.05])
-% pElbow_ref = TE0(1:3,4);                  % elbow target: where it starts (try + [0;0;0.05])
+% pElbow_ref = TE0(1:3,4)+[0;-.8;-1];                  % elbow target
+% pElbow_ref = TE0(1:3,4);  % elbow target for a secondary posture command
+                            % keep elbow fixed.
 pElbow_ref = [.2;-.1;.4]; %world frame desire elbow position
 [q_ref, qd_ref, ee_err] = ikJointRefTable(ikStep, q0, T_ref, V_ref, qNom, dt, pElbow_ref);
 
