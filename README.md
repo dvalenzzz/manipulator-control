@@ -23,13 +23,13 @@ Notably, this equation indicates that using the null-space projection allows the
 
 | Null-space control **off** | Null-space control **on** |
 |:---:|:---:|
-| ![Null-space control off](nullspace_off.gif) | ![Null-space control on](nullspace_on.gif) |
-| ![Null-space control off, side/front/top views](nullspace_off_views.gif) | ![Null-space control on, side/front/top views](nullspace_on_views.gif) |
+| ![Null-space control off](DemoMedia/nullspace_off.gif) | ![Null-space control on](DemoMedia/nullspace_on.gif) |
+| ![Null-space control off, side/front/top views](DemoMedia/nullspace_off_views.gif) | ![Null-space control on, side/front/top views](DemoMedia/nullspace_on_views.gif) |
 
 
 ## Error Plots
 
-<p align="center"><img src="ee_pos_error.png" alt="End-effector position error |p - p_ref|, nullspace on vs off"></p>
+<p align="center"><img src="DemoMedia/ee_pos_error.png" alt="End-effector position error |p - p_ref|, nullspace on vs off"></p>
 
 ## Discussion
 
@@ -37,7 +37,7 @@ The error shown in the plots is the difference between p_ref, a point along the 
 
 ## Control Flow
 
-<p align="center"><img src="controlFlowModernRobotics.png" alt="Control flow" width="500"></p>
+<p align="center"><img src="DemoMedia/controlFlowModernRobotics.png" alt="Control flow" width="500"></p>
 
 The use of offline inverse kinematics limits the performance of the system on real hardware. This is because the joint error term in the inverse kinematics equations is not updated with sensor data from the robot. Currently, the closed-loop system assumes perfect position control, since the desired joint angle is the one shown by MATLAB; the limitation of this assumption is that motion is not constrained by actuator velocity or torque limits. Before deploying the framework on hardware, additional simulation in a physics simulator such as MuJoCo is mandatory to ensure joint torques and velocities remain within their limits. 
 

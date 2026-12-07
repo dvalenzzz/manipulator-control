@@ -3,12 +3,14 @@
 % keep the two in sync if you change one. kE = 65 is ON, kE = 0 is OFF.
 % Run the first cell once; the plot and render cells only need the .mat.
 addpath(fileparts(mfilename('fullpath')));
+mediaDir = fullfile(fileparts(mfilename('fullpath')), "DemoMedia");   % all outputs go here
+if ~isfolder(mediaDir), mkdir(mediaDir); end
 
 kE_on  = 65;
 kE_off = 0;
 sphereCenter = [0.15, .125, .55];
 sphereRadius = .08;
-refsFile = "nullspace_refs.mat";
+refsFile = fullfile(mediaDir, "nullspace_refs.mat");
 
 [fkFun, JFun, fkElbow, JacElbow] = frankaArmKinematics();
 fk = @(q) full(fkFun(q));
@@ -45,28 +47,28 @@ save(refsFile, "q_ref_on", "q_ref_off", "qd_ref_on", "qd_ref_off", ...
 fprintf("saved %s\n", refsFile);
 
 %% EE position tracking plot (green = ON, red = OFF, blue = target)
-plotEEError(fk, dt, q_ref_on, T_ref_on, q_ref_off, T_ref_off, saveFile="ee_error_on_off.png");
+plotEEError(fk, dt, q_ref_on, T_ref_on, q_ref_off, T_ref_off, saveFile=fullfile(mediaDir, "ee_error_on_off.png"));
 % |p - p_ref| only (used in the README)
-plotEEError(fk, dt, q_ref_on, T_ref_on, q_ref_off, T_ref_off, saveFile="ee_pos_error.png", errorOnly=true);
+plotEEError(fk, dt, q_ref_on, T_ref_on, q_ref_off, T_ref_off, saveFile=fullfile(mediaDir, "ee_pos_error.png"), errorOnly=true);
 
 %% Isometric GIFs, 720p at 50 fps (the GIF maximum; use .mp4 for 60)
 % load(refsFile)   % to re-render without rerunning the IK
 res = [1280 720];          % or [1920 1080] (GIF gets large, see note at the bottom)
 common = {"sphereCenter", sphereCenter, "sphereRadius", sphereRadius, "res", res};
-saveIKGif(q_ref_on,  T_ref_on,  dt, "nullspace_on.gif",  common{:}, fps=50, label="Nullspace ON");
-saveIKGif(q_ref_off, T_ref_off, dt, "nullspace_off.gif", common{:}, fps=50, label="Nullspace OFF");
+saveIKGif(q_ref_on,  T_ref_on,  dt, fullfile(mediaDir, "nullspace_on.gif"),  common{:}, fps=50, label="Nullspace ON");
+saveIKGif(q_ref_off, T_ref_off, dt, fullfile(mediaDir, "nullspace_off.gif"), common{:}, fps=50, label="Nullspace OFF");
 
 %% Side (XZ) -> front (YZ) -> top (XY) cycle
 views = ["side" "front" "top"];
-saveIKGif(q_ref_on,  T_ref_on,  dt, "nullspace_on_views.gif",  common{:}, fps=50, views=views, label="Nullspace ON");
-saveIKGif(q_ref_off, T_ref_off, dt, "nullspace_off_views.gif", common{:}, fps=50, views=views, label="Nullspace OFF");
+saveIKGif(q_ref_on,  T_ref_on,  dt, fullfile(mediaDir, "nullspace_on_views.gif"),  common{:}, fps=50, views=views, label="Nullspace ON");
+saveIKGif(q_ref_off, T_ref_off, dt, fullfile(mediaDir, "nullspace_off_views.gif"), common{:}, fps=50, views=views, label="Nullspace OFF");
 
 %% Same renders as MP4, 1920x1080 at a true 60 fps (much smaller files than GIF)
 mp4 = {"sphereCenter", sphereCenter, "sphereRadius", sphereRadius, "res", [1920 1080], "fps", 60};
-saveIKGif(q_ref_on,  T_ref_on,  dt, "nullspace_on.mp4",        mp4{:}, label="Nullspace ON");
-saveIKGif(q_ref_off, T_ref_off, dt, "nullspace_off.mp4",       mp4{:}, label="Nullspace OFF");
-saveIKGif(q_ref_on,  T_ref_on,  dt, "nullspace_on_views.mp4",  mp4{:}, views=views, label="Nullspace ON");
-saveIKGif(q_ref_off, T_ref_off, dt, "nullspace_off_views.mp4", mp4{:}, views=views, label="Nullspace OFF");
+saveIKGif(q_ref_on,  T_ref_on,  dt, fullfile(mediaDir, "nullspace_on.mp4"),        mp4{:}, label="Nullspace ON");
+saveIKGif(q_ref_off, T_ref_off, dt, fullfile(mediaDir, "nullspace_off.mp4"),       mp4{:}, label="Nullspace OFF");
+saveIKGif(q_ref_on,  T_ref_on,  dt, fullfile(mediaDir, "nullspace_on_views.mp4"),  mp4{:}, views=views, label="Nullspace ON");
+saveIKGif(q_ref_off, T_ref_off, dt, fullfile(mediaDir, "nullspace_off_views.mp4"), mp4{:}, views=views, label="Nullspace OFF");
 
 % Note on GIF size: with res set there is no size budget. From the size model
 % in saveIKGif (~66 KB/frame at 1080p, ~37 KB/frame at 720p), a 6 s run at
