@@ -3,6 +3,11 @@
 **Robot Controller for 7 D.o.F. with integrated inverse kinematics control and secondary null space control demonstrated on Franka Research 3**
 
 Arm control enables null-space control to avoid collisions with obstacles.
+## Demo
+
+| Null-space control **off** | Null-space control **on** |
+|:---:|:---:|
+| ![Null-space control off](nullspace_off.gif) | ![Null-space control on](nullspace_on.gif) |
 
 ## Requirements
 
