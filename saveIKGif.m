@@ -3,7 +3,14 @@ function saveIKGif(q_ref, T_ref, dt, gifFile, opts)
 %   saveIKGif(q_ref, T_ref, dt)                       % -> ik.gif, ~3 MB
 %   saveIKGif(q_ref, T_ref, dt, "elbow_test.gif", targetMB=5)
 %   saveIKGif(q_ref, T_ref, dt, "run.gif", res=[1920 1080])   % fixed size, no budget
-%   ... sphereCenter=[0.4 0 0.3], sphereRadius=0.25 also pass through.
+%   saveIKGif(q_ref, T_ref, dt, "run.mp4", fps=60)          % MP4, 1920x1080 by default
+%   saveIKGif(q_ref, T_ref, dt, "views.gif", res=[1280 720], fps=50, ...
+%             views=["side" "front" "top"], label="Nullspace ON")
+%   ... sphereCenter=[0.4 0 0.3], sphereRadius=0.25, views, label and
+%   holdTime also pass through to animateIK.
+%
+%   A .mp4 file skips the size budget (MP4s are small) and renders at res,
+%   or 1920x1080 if res is empty. GIFs are capped at 50 fps (see animateIK).
 %
 %   Draws the same scene as animateIK in an offscreen figure. With no res
 %   given, it picks the largest 16:9 resolution that fits targetMB for this
@@ -21,12 +28,21 @@ function saveIKGif(q_ref, T_ref, dt, gifFile, opts)
         opts.res double = []              % [w h]; set it to skip the budget
         opts.sphereCenter double = []
         opts.sphereRadius double = 0.25
+        opts.views string = "iso"
+        opts.label string = ""
+        opts.holdTime double = []
     end
+    isVideo = endsWith(lower(gifFile), ".mp4");
+    if isVideo && isempty(opts.res), opts.res = [1920 1080]; end
+    if ~isVideo && opts.fps > 50, opts.fps = 50; end   % GIF ceiling, see animateIK
     % Size model: bytes per frame = c * pixels^0.7. GIF (LZW) size grows slower
     % than pixel count -- smaller frames compress worse. Fit on this scene:
     % 66 KB/frame at 1920x1080, 19 KB/frame at 784x440.
     c   = 2.54;
-    dur = (size(q_ref, 2) - 1) * dt;
+    nViews = numel(opts.views);
+    holdTime = opts.holdTime;
+    if isempty(holdTime), holdTime = 0.75 * (nViews > 1); end
+    dur = nViews * (size(q_ref, 2) - 1) * dt;          % frames scale with the views played
     budget = opts.targetMB * 1e6;
 
     if isempty(opts.res)
@@ -43,15 +59,20 @@ function saveIKGif(q_ref, T_ref, dt, gifFile, opts)
         nF = render(res, fps);
         d = dir(gifFile);
     end
-    fprintf("wrote %s: %d frames @ %d fps, %dx%d, %.2f MB\n", gifFile, nF, ...
+    fprintf("wrote %s: %d frames @ %g fps, %dx%d, %.2f MB\n", gifFile, nF, ...
         fps, res(1), res(2), d.bytes/1e6);
 
     function n = render(res, fps)
         animateIK(q_ref, T_ref, dt, fps=fps, gifFile=gifFile, ...
             gifRes=res, visible=false, ...
-            sphereCenter=opts.sphereCenter, sphereRadius=opts.sphereRadius);
+            sphereCenter=opts.sphereCenter, sphereRadius=opts.sphereRadius, ...
+            views=opts.views, label=opts.label, holdTime=holdTime);
         close(gcf);
-        n = numel(imfinfo(gifFile));
+        if isVideo
+            v = VideoReader(gifFile);  n = v.NumFrames;
+        else
+            n = numel(imfinfo(gifFile));
+        end
     end
 end
 

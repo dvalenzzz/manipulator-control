@@ -1,4 +1,4 @@
-function ikStep = buildIKStep(fkFun, JFun,fkElbow,JacElbow)  
+function ikStep = buildIKStep(fkFun, JFun,fkElbow,JacElbow,kE)  
 %   IK step function outputted with casadi so it can be called for 
 %   any given time interval.   
 %
@@ -15,9 +15,12 @@ function ikStep = buildIKStep(fkFun, JFun,fkElbow,JacElbow)
 %   Weights for the poses were chosen based off functionality and should be
 %   parametrized for deployment on hardware in the event of unpredictable
 %   motion. 
+%   kE (optional, default 65) is the elbow nullspace gain. kE = 0 turns the
+%   nullspace elbow term off (plain DLS IK), e.g. buildIKStep(..., 0).
     k = 1; % proportional error term
-    if nargin<6
-    end 
+    if nargin < 5 || isempty(kE)
+        kE = 65; %gains for elbow motion controls speed of the swing of the elbow.
+    end
     lambda = 0.05;   % DLS damping coeff
     import casadi.*
     q    = SX.sym('q', 7);
@@ -38,7 +41,6 @@ function ikStep = buildIKStep(fkFun, JFun,fkElbow,JacElbow)
     Nproj = SX.eye(7) - Jproj*J;                   % nullspace projector
 
     % qd = Jdls*(Vref) + Nproj*(bNull*(q0 - q)); %posture control only PINV
-    kE = 10; %gains for elbow motion controls speed of the swing of the elbow.
     pElbow_ref = SX.sym('pElbow_ref',3);   % elbow target [m] -- must be a Function input below
     Telbow = fkElbow(q);                   
     pElbow = Telbow(1:3,4);
